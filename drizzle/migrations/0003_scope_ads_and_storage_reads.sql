@@ -1,0 +1,10 @@
+DROP POLICY IF EXISTS "ads_settings_public" ON public.ads_settings;
+CREATE POLICY "ads_settings_admin_read" ON public.ads_settings FOR SELECT TO authenticated USING (public.ads_is_admin());
+DROP POLICY IF EXISTS "ads_members_read" ON public.ads_members;
+CREATE POLICY "ads_members_read" ON public.ads_members FOR SELECT TO authenticated USING (user_id = auth.uid() OR public.ads_is_admin());
+DROP POLICY IF EXISTS "Auth can read supplier logos" ON storage.objects;
+CREATE POLICY "Auth can read supplier logos" ON storage.objects FOR SELECT TO authenticated USING (bucket_id = 'supplier-logos' AND (owner_id = (select auth.uid()::text) OR (storage.foldername(name))[1] = (select auth.uid()::text)));
+DROP POLICY IF EXISTS "product-images public read" ON storage.objects;
+CREATE POLICY "product-images public read" ON storage.objects FOR SELECT TO authenticated USING (bucket_id = 'product-images' AND (owner_id = (select auth.uid()::text) OR (storage.foldername(name))[1] = (select auth.uid()::text)));
+DROP POLICY IF EXISTS "ads_media_read" ON storage.objects;
+CREATE POLICY "ads_media_read" ON storage.objects FOR SELECT TO authenticated USING (bucket_id = 'ads-media' AND (storage.foldername(name))[1] = (select auth.uid()::text));

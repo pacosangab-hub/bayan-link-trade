@@ -10,7 +10,8 @@ export const publicAds = createServerFn({method:'GET'}).handler(async () => {
   const client = createClient<Database>(url,key,{auth:{persistSession:false,autoRefreshToken:false},global:{fetch:(input,init)=>{const headers=new Headers(init?.headers); if(key.startsWith('sb_') && headers.get('Authorization')===`Bearer ${key}`) headers.delete('Authorization'); headers.set('apikey',key); return fetch(input,{...init,headers});}}});
   const {data,error} = await client.from('ads_listings').select('*').eq('status','active').order('created_at');
   if(error) throw new Error('Advertising catalog unavailable');
-  return await Promise.all((data || []).map(async row => ({...row, images: await Promise.all(row.images.map(async image => {if (!image.includes('/')) return image; const {data:signed}=await client.storage.from('ads-media').createSignedUrl(image,3600);return signed?.signedUrl||image;}))})));
+  const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
+  return await Promise.all((data || []).map(async row => ({...row, images: await Promise.all(row.images.map(async image => {if (!image.includes('/')) return image; const {data:signed}=await supabaseAdmin.storage.from('ads-media').createSignedUrl(image,3600);return signed?.signedUrl||image;}))})));
 });
 export const adsDashboard = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
   const c=context.supabase;
