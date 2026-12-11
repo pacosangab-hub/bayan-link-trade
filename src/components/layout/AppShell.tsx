@@ -19,7 +19,6 @@ const navLinks = [
   { to: "/products", label: "Products" },
   { to: "/ads", label: "Ads Marketplace" },
   { to: "/suppliers", label: "Suppliers" },
-  { to: "/rfq", label: "RFQ Center" },
   { to: "/orders", label: "Orders" },
 ];
 
